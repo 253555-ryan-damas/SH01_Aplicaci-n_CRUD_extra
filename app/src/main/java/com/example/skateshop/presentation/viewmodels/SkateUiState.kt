@@ -1,6 +1,12 @@
 package com.example.skateshop.presentation.viewmodels
 
 import com.example.skateshop.data.model.ProductoSkate
+import java.text.Normalizer
+
+private fun normalizeCategory(value: String): String =
+    Normalizer.normalize(value.trim(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+        .lowercase()
 
 sealed interface SkateUiState {
     object Loading : SkateUiState
@@ -19,7 +25,7 @@ sealed interface SkateUiState {
                 val matchesQuery = searchQuery.isBlank() ||
                     producto.nombre.contains(searchQuery, ignoreCase = true)
                 val matchesCategory = selectedCategory == "Todos" ||
-                    producto.categoria.equals(selectedCategory, ignoreCase = true)
+                    normalizeCategory(producto.categoria) == normalizeCategory(selectedCategory)
                 val matchesImported = !onlyImported || producto.esImportado
                 matchesQuery && matchesCategory && matchesImported
             }

@@ -10,6 +10,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.skateshop.data.model.ProductoSkate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductFormDialog(
     initialProduct: ProductoSkate? = null,
@@ -21,6 +22,8 @@ fun ProductFormDialog(
 
     var nombre by remember(initialProduct) { mutableStateOf(initialProduct?.nombre ?: "") }
     var categoria by remember(initialProduct) { mutableStateOf(initialProduct?.categoria ?: "") }
+    var categoryExpanded by remember { mutableStateOf(false) }
+    val categoryOptions = listOf("Tabla", "Ruedas", "Trucks", "Accesorios")
     var precioText by remember(initialProduct) { mutableStateOf(initialProduct?.precio?.toString() ?: "") }
     var stockText by remember(initialProduct) { mutableStateOf(initialProduct?.stock?.toString() ?: "") }
     var esImportado by remember(initialProduct) { mutableStateOf(initialProduct?.esImportado ?: false) }
@@ -47,17 +50,40 @@ fun ProductFormDialog(
                     enabled = !isSubmitting,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = categoria,
-                    onValueChange = {
-                        categoria = it
-                        validationError = null
-                    },
-                    label = { Text("Categoría") },
-                    singleLine = true,
-                    enabled = !isSubmitting,
+                ExposedDropdownMenuBox(
+                    expanded = categoryExpanded,
+                    onExpandedChange = { if (!isSubmitting) categoryExpanded = !categoryExpanded },
                     modifier = Modifier.fillMaxWidth()
-                )
+                ) {
+                    OutlinedTextField(
+                        value = categoria,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Categoría") },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded)
+                        },
+                        enabled = !isSubmitting,
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = categoryExpanded,
+                        onDismissRequest = { categoryExpanded = false }
+                    ) {
+                        categoryOptions.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option) },
+                                onClick = {
+                                    categoria = option
+                                    validationError = null
+                                    categoryExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = precioText,
                     onValueChange = {
